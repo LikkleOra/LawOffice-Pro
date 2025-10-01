@@ -1,9 +1,14 @@
+
+'use client';
+
 import {
   ArrowUpRight,
   Briefcase,
   CalendarCheck,
   FileCheck2,
   MessageSquarePlus,
+  Scale,
+  Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -24,15 +29,22 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { cases, appointments, documents, recentActivities } from '@/lib/placeholder-data';
+import {
+  cases,
+  appointments,
+  documents,
+  recentActivities,
+} from '@/lib/placeholder-data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useRole } from '@/context/role-context';
+import { formatDate } from '@/lib/utils';
 
-export default function Dashboard() {
-  return (
+
+const AdminDashboard = () => (
     <>
       <div className="flex items-center">
         <h1 className="text-lg font-semibold md:text-2xl font-headline">
-          Dashboard
+          Admin Dashboard
         </h1>
       </div>
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
@@ -130,7 +142,7 @@ export default function Dashboard() {
             <CardDescription>
               You have {cases.filter(c => c.deadline).length} cases with approaching deadlines.
             </CardDescription>
-          </CardHeader>
+          </Header>
           <CardContent className="grid gap-8">
             {cases.filter(c => c.deadline).slice(0, 4).map(c => (
               <div key={c.id} className="flex items-center gap-4">
@@ -149,5 +161,155 @@ export default function Dashboard() {
         </Card>
       </div>
     </>
+);
+
+const LawyerDashboard = () => {
+    const lawyerCases = cases.filter(c => ['CASE-001', 'CASE-005'].includes(c.id));
+    return (
+    <>
+      <div className="flex items-center">
+        <h1 className="text-lg font-semibold md:text-2xl font-headline">
+          Lawyer Dashboard
+        </h1>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">My Active Cases</CardTitle>
+            <Briefcase className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{lawyerCases.filter(c => c.status === 'In Progress' || c.status === 'Open').length}</div>
+            <p className="text-xs text-muted-foreground">You are assigned to {lawyerCases.length} cases.</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              My Upcoming Appointments
+            </CardTitle>
+            <CalendarCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{appointments.filter(a => a.status === 'Confirmed').length -1}</div>
+             <p className="text-xs text-muted-foreground">+2 this week</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">My Pending Documents</CardTitle>
+            <FileCheck2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{documents.filter(d => d.caseId === 'CASE-001' && d.status === 'Pending Review').length}</div>
+            <p className="text-xs text-muted-foreground">For case CASE-001</p>
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Team Members</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">5</div>
+            <p className="text-xs text-muted-foreground">Active on your cases</p>
+          </CardContent>
+        </Card>
+      </div>
+      <Card>
+          <CardHeader>
+            <CardTitle>My Deadlines</CardTitle>
+            <CardDescription>
+              You have {lawyerCases.filter(c => c.deadline).length} cases with approaching deadlines.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-8">
+            {lawyerCases.filter(c => c.deadline).map(c => (
+              <div key={c.id} className="flex items-center gap-4">
+                <div className="grid gap-1">
+                  <p className="text-sm font-medium leading-none">
+                    {c.title}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {c.clientName}
+                  </p>
+                </div>
+                <div className="ml-auto font-medium text-destructive">{new Date(c.deadline!).toLocaleDateString()}</div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+    </>
+  )
+};
+
+const ClientDashboard = () => {
+  const clientCase = cases.find(c => c.clientName === 'Jane Smith');
+  const clientDocuments = documents.filter(d => d.caseId === clientCase?.id);
+
+  if (!clientCase) {
+    return <p>Loading your case details...</p>;
+  }
+
+  return (
+    <>
+       <div className="flex items-center">
+        <h1 className="text-lg font-semibold md:text-2xl font-headline">
+          Welcome, Jane Smith
+        </h1>
+      </div>
+      <div className="grid gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <span>My Case: {clientCase.title}</span>
+               <Badge variant="secondary">{clientCase.status}</Badge>
+            </CardTitle>
+            <CardDescription>Last updated on {formatDate(clientCase.lastUpdate)}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Scale className="w-5 h-5 text-muted-foreground" />
+              <span className="font-medium">Case Type:</span>
+              <span>{clientCase.caseType}</span>
+            </div>
+             <p>This is where a summary or key details of the case would be displayed for the client.</p>
+             <Button>Contact your Lawyer</Button>
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader>
+            <CardTitle>My Documents</CardTitle>
+            <CardDescription>You have {clientDocuments.length} document(s) related to your case.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2">
+              {clientDocuments.map(doc => (
+                <li key={doc.id} className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50">
+                  <span>{doc.name}</span>
+                  <Badge variant="outline">{doc.status}</Badge>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+    </>
   );
+};
+
+
+export default function Dashboard() {
+  const { role } = useRole();
+  
+  switch (role) {
+    case 'Admin':
+      return <AdminDashboard />;
+    case 'Lawyer':
+      return <LawyerDashboard />;
+    case 'Client':
+      return <ClientDashboard />;
+    default:
+      return <AdminDashboard />;
+  }
 }

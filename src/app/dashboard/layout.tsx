@@ -1,3 +1,6 @@
+
+'use client';
+
 import Link from 'next/link';
 import {
   Briefcase,
@@ -6,7 +9,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   Settings,
-  Users,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -22,29 +25,83 @@ import {
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/logo';
 import { UserNav } from '@/components/user-nav';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { RoleProvider, useRole } from '@/context/role-context';
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const userAvatar = PlaceHolderImages.find((p) => p.id === 'user-avatar-1');
+function AppLayout({ children }: { children: React.ReactNode }) {
+  const { role } = useRole();
 
-  return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <div className="flex items-center gap-2">
-            <Logo className="size-7 text-sidebar-primary" />
-            <span className="text-lg font-semibold text-sidebar-primary font-headline">
-              LawOffice Pro
-            </span>
-          </div>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
+  const getMenuItems = () => {
+    switch (role) {
+      case 'Client':
+        return (
+          <>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive>
+                <Link href="/dashboard">
+                  <Briefcase />
+                  My Case
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/dashboard/documents">
+                  <FileText />
+                  Documents
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/dashboard/appointments">
+                  <Calendar />
+                  Appointments
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </>
+        );
+      case 'Lawyer':
+        return (
+          <>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive>
+                <Link href="/dashboard">
+                  <LayoutDashboard />
+                  Dashboard
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/dashboard/cases">
+                  <Briefcase />
+                  Cases
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/dashboard/documents">
+                  <FileText />
+                  Documents
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/dashboard/appointments">
+                  <Calendar />
+                  Appointments
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </>
+        );
+      case 'Admin':
+      default:
+        return (
+          <>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive>
                 <Link href="/dashboard">
@@ -85,11 +142,28 @@ export default function DashboardLayout({
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-          </SidebarMenu>
+          </>
+        );
+    }
+  };
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
+            <Logo className="size-7 text-sidebar-primary" />
+            <span className="text-lg font-semibold text-sidebar-primary font-headline">
+              LawOffice Pro
+            </span>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>{getMenuItems()}</SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
           <SidebarMenu>
-             <SidebarMenuItem>
+            <SidebarMenuItem>
               <SidebarMenuButton asChild>
                 <Link href="#">
                   <Settings />
@@ -97,6 +171,16 @@ export default function DashboardLayout({
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            {role === 'Admin' && (
+              <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="#">
+                  <ShieldCheck />
+                  Admin Panel
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            )}
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
@@ -113,5 +197,17 @@ export default function DashboardLayout({
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <RoleProvider>
+      <AppLayout>{children}</AppLayout>
+    </RoleProvider>
   );
 }
