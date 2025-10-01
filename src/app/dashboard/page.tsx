@@ -238,7 +238,7 @@ const LawyerDashboard = () => {
           </CardContent>
         </Card>
     </>
-  )
+  );
 };
 
 const ClientDashboard = () => {
@@ -319,5 +319,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
-    
