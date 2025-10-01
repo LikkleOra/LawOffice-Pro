@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import React, { useState } from 'react';
+import { User, Briefcase, Check } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,13 +14,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Badge } from "./ui/badge";
 
+type Role = "Admin" | "Lawyer" | "Client";
+
 export function UserNav() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
-  const userRole = "Admin";
+  const [userRole, setUserRole] = useState<Role>("Admin");
 
   return (
     <DropdownMenu>
@@ -42,6 +48,24 @@ export function UserNav() {
             </p>
           </div>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Switch Role (Demo)</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={userRole} onValueChange={(value) => setUserRole(value as Role)}>
+            <DropdownMenuRadioItem value="Admin">
+              <User className="mr-2 h-4 w-4" />
+              Admin
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="Lawyer">
+              <Briefcase className="mr-2 h-4 w-4" />
+              Lawyer
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="Client">
+              <User className="mr-2 h-4 w-4" />
+              Client
+            </DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem>
