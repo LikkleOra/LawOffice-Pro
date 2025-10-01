@@ -192,7 +192,7 @@ const LawyerDashboard = () => {
             <div className="text-2xl font-bold">{appointments.filter(a => a.status === 'Confirmed').length -1}</div>
              <p className="text-xs text-muted-foreground">+2 this week</p>
           </CardContent>
-        </card>
+        </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">My Pending Documents</CardTitle>
@@ -319,3 +319,7 @@ export default function Dashboard() {
     </div>
   );
 }
+
+    
+
+    
