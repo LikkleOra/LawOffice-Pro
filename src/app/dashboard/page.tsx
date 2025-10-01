@@ -140,7 +140,7 @@ const AdminDashboard = () => (
             <CardDescription>
               You have {cases.filter(c => c.deadline).length} cases with approaching deadlines.
             </CardDescription>
-          </Header>
+          </CardHeader>
           <CardContent className="grid gap-8">
             {cases.filter(c => c.deadline).slice(0, 4).map(c => (
               <div key={c.id} className="flex items-center gap-4">
@@ -192,7 +192,7 @@ const LawyerDashboard = () => {
             <div className="text-2xl font-bold">{appointments.filter(a => a.status === 'Confirmed').length -1}</div>
              <p className="text-xs text-muted-foreground">+2 this week</p>
           </CardContent>
-        </Card>
+        </card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">My Pending Documents</CardTitle>
@@ -220,7 +220,7 @@ const LawyerDashboard = () => {
             <CardDescription>
               You have {lawyerCases.filter(c => c.deadline).length} cases with approaching deadlines.
             </CardDescription>
-          </Header>
+          </CardHeader>
           <CardContent className="grid gap-8">
             {lawyerCases.filter(c => c.deadline).map(c => (
               <div key={c.id} className="flex items-center gap-4">
@@ -279,7 +279,7 @@ const ClientDashboard = () => {
           <CardHeader>
             <CardTitle>My Documents</CardTitle>
             <CardDescription>You have {clientDocuments.length} document(s) related to your case.</CardDescription>
-          </Header>
+          </CardHeader>
           <CardContent>
             <ul className="space-y-2">
               {clientDocuments.map(doc => (
@@ -300,16 +300,22 @@ const ClientDashboard = () => {
 export default function Dashboard() {
   const { role } = useRole();
   
-  switch (role) {
-    case 'Admin':
-      return <AdminDashboard />;
-    case 'Lawyer':
-      return <LawyerDashboard />;
-    case 'Client':
-      return <ClientDashboard />;
-    default:
-      return <AdminDashboard />;
+  const renderDashboard = () => {
+    switch (role) {
+      case 'Admin':
+        return <AdminDashboard />;
+      case 'Lawyer':
+        return <LawyerDashboard />;
+      case 'Client':
+        return <ClientDashboard />;
+      default:
+        return <AdminDashboard />;
+    }
   }
-}
 
-    
+  return (
+    <div className="flex flex-col gap-6">
+      {renderDashboard()}
+    </div>
+  );
+}
