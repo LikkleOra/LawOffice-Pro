@@ -279,7 +279,7 @@ const ClientDashboard = () => {
           <CardHeader>
             <CardTitle>My Documents</CardTitle>
             <CardDescription>You have {clientDocuments.length} document(s) related to your case.</CardDescription>
-          </CardHeader>
+          </Header>
           <CardContent>
             <ul className="space-y-2">
               {clientDocuments.map(doc => (
@@ -311,3 +311,5 @@ export default function Dashboard() {
       return <AdminDashboard />;
   }
 }
+
+    
