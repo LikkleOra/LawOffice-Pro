@@ -14,9 +14,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Badge } from "./ui/badge";
 
 export function UserNav() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
+  const userRole = "Admin";
 
   return (
     <DropdownMenu>
@@ -30,8 +32,11 @@ export function UserNav() {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Olivia Martin</p>
+          <div className="flex flex-col space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium leading-none">Olivia Martin</p>
+              <Badge variant="outline">{userRole}</Badge>
+            </div>
             <p className="text-xs leading-none text-muted-foreground">
               olivia.martin@email.com
             </p>
