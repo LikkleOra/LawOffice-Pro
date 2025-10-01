@@ -2,7 +2,6 @@
 'use client';
 
 import {
-  ArrowUpRight,
   Briefcase,
   CalendarCheck,
   FileCheck2,
@@ -10,7 +9,6 @@ import {
   Scale,
   Users,
 } from 'lucide-react';
-import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,8 +28,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  cases,
   appointments,
+  cases,
   documents,
   recentActivities,
 } from '@/lib/placeholder-data';
@@ -222,7 +220,7 @@ const LawyerDashboard = () => {
             <CardDescription>
               You have {lawyerCases.filter(c => c.deadline).length} cases with approaching deadlines.
             </CardDescription>
-          </CardHeader>
+          </Header>
           <CardContent className="grid gap-8">
             {lawyerCases.filter(c => c.deadline).map(c => (
               <div key={c.id} className="flex items-center gap-4">
