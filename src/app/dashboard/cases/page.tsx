@@ -1,4 +1,4 @@
-import { File, ListFilter, PlusCircle } from 'lucide-react';
+import { File, ListFilter, MoreHorizontal, PlusCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +13,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -28,6 +29,16 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cases } from '@/lib/placeholder-data';
 import { formatDate } from '@/lib/utils';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
+
 
 export default function CasesPage() {
   const getBadgeVariant = (status: string) => {
@@ -46,6 +57,7 @@ export default function CasesPage() {
   };
 
   return (
+    <>
     <Tabs defaultValue="all">
       <div className="flex items-center">
         <TabsList>
@@ -105,6 +117,7 @@ export default function CasesPage() {
                 <TableRow>
                   <TableHead>Case Title</TableHead>
                   <TableHead>Client</TableHead>
+                  <TableHead>Assigned Lawyer</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="hidden md:table-cell">
                     Last Updated
@@ -115,10 +128,11 @@ export default function CasesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {cases.map((c) => (
+                {cases.slice(0, 10).map((c) => (
                   <TableRow key={c.id}>
                     <TableCell className="font-medium">{c.title}</TableCell>
                     <TableCell>{c.clientName}</TableCell>
+                    <TableCell>{c.lawyer}</TableCell>
                     <TableCell>
                       <Badge variant={getBadgeVariant(c.status)}>
                         {c.status}
@@ -128,9 +142,24 @@ export default function CasesPage() {
                       {formatDate(c.lastUpdate)}
                     </TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="sm">
-                        View
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            aria-haspopup="true"
+                            size="icon"
+                            variant="ghost"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem>View Details</DropdownMenuItem>
+                          <DropdownMenuItem>Edit</DropdownMenuItem>
+                          <DropdownMenuItem>Delete</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -145,5 +174,30 @@ export default function CasesPage() {
         </Card>
       </TabsContent>
     </Tabs>
+    <Pagination>
+        <PaginationContent>
+            <PaginationItem>
+                <PaginationPrevious href="#" />
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationLink href="#">1</PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationLink href="#" isActive>
+                    2
+                </PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationLink href="#">3</PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationEllipsis />
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationNext href="#" />
+            </PaginationItem>
+        </PaginationContent>
+    </Pagination>
+    </>
   );
 }

@@ -53,7 +53,7 @@ const AdminDashboard = () => (
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{cases.filter(c => c.status === 'In Progress' || c.status === 'Open').length}</div>
-            <p className="text-xs text-muted-foreground">+2 from last month</p>
+            <p className="text-xs text-muted-foreground">+20% from last month</p>
           </CardContent>
         </Card>
         <Card>
@@ -65,7 +65,7 @@ const AdminDashboard = () => (
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{appointments.filter(a => a.status === 'Confirmed').length}</div>
-            <p className="text-xs text-muted-foreground">+5 this week</p>
+            <p className="text-xs text-muted-foreground">+15 this week</p>
           </CardContent>
         </Card>
         <Card>
@@ -75,17 +75,17 @@ const AdminDashboard = () => (
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{documents.filter(d => d.status === 'Pending Review').length}</div>
-            <p className="text-xs text-muted-foreground">+1 since yesterday</p>
+            <p className="text-xs text-muted-foreground">+10 since yesterday</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">New Feedback</CardTitle>
-            <MessageSquarePlus className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+1</div>
-            <p className="text-xs text-muted-foreground">From Jane Smith</p>
+            <div className="text-2xl font-bold">100</div>
+            <p className="text-xs text-muted-foreground">90 Clients, 9 Lawyers</p>
           </CardContent>
         </Card>
       </div>
@@ -110,7 +110,7 @@ const AdminDashboard = () => (
               </TableHeader>
               <TableBody>
                 {recentActivities.map((activity, index) => {
-                  const userAvatar = PlaceHolderImages.find(p => p.id === `user-avatar-${index+1}`);
+                  const userAvatar = PlaceHolderImages.find(p => p.id === `user-avatar-${(index % 4) + 2}`);
                   return (
                   <TableRow key={index}>
                     <TableCell>
@@ -138,11 +138,11 @@ const AdminDashboard = () => (
           <CardHeader>
             <CardTitle>Upcoming Deadlines</CardTitle>
             <CardDescription>
-              You have {cases.filter(c => c.deadline).length} cases with approaching deadlines.
+              You have {cases.filter(c => c.deadline && new Date(c.deadline) > new Date()).length} cases with approaching deadlines.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-8">
-            {cases.filter(c => c.deadline).slice(0, 4).map(c => (
+            {cases.filter(c => c.deadline && new Date(c.deadline) > new Date()).slice(0, 4).map(c => (
               <div key={c.id} className="flex items-center gap-4">
                 <div className="grid gap-1">
                   <p className="text-sm font-medium leading-none">
@@ -162,7 +162,8 @@ const AdminDashboard = () => (
 );
 
 const LawyerDashboard = () => {
-    const lawyerCases = cases.filter(c => ['CASE-001', 'CASE-005'].includes(c.id));
+    const lawyerName = 'David Cohen'; // Example Lawyer
+    const lawyerCases = cases.filter(c => c.lawyer === lawyerName);
     return (
     <>
       <div className="flex items-center">
@@ -189,8 +190,8 @@ const LawyerDashboard = () => {
             <CalendarCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{appointments.filter(a => a.status === 'Confirmed').length -1}</div>
-             <p className="text-xs text-muted-foreground">+2 this week</p>
+            <div className="text-2xl font-bold">{appointments.filter(a => a.status === 'Confirmed').length / 9}</div>
+             <p className="text-xs text-muted-foreground">~{Math.ceil(appointments.length / 9)} per lawyer this month</p>
           </CardContent>
         </Card>
         <Card>
@@ -199,8 +200,8 @@ const LawyerDashboard = () => {
             <FileCheck2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{documents.filter(d => d.caseId === 'CASE-001' && d.status === 'Pending Review').length}</div>
-            <p className="text-xs text-muted-foreground">For case CASE-001</p>
+            <div className="text-2xl font-bold">{documents.filter(d => lawyerCases.some(c => c.id === d.caseId) && d.status === 'Pending Review').length}</div>
+            <p className="text-xs text-muted-foreground">Across your cases</p>
           </CardContent>
         </Card>
          <Card>
@@ -209,8 +210,8 @@ const LawyerDashboard = () => {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">5</div>
-            <p className="text-xs text-muted-foreground">Active on your cases</p>
+            <div className="text-2xl font-bold">9</div>
+            <p className="text-xs text-muted-foreground">Lawyers in the firm</p>
           </CardContent>
         </Card>
       </div>
@@ -218,11 +219,11 @@ const LawyerDashboard = () => {
           <CardHeader>
             <CardTitle>My Deadlines</CardTitle>
             <CardDescription>
-              You have {lawyerCases.filter(c => c.deadline).length} cases with approaching deadlines.
+              You have {lawyerCases.filter(c => c.deadline && new Date(c.deadline) > new Date()).length} cases with approaching deadlines.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-8">
-            {lawyerCases.filter(c => c.deadline).map(c => (
+            {lawyerCases.filter(c => c.deadline && new Date(c.deadline) > new Date()).slice(0, 5).map(c => (
               <div key={c.id} className="flex items-center gap-4">
                 <div className="grid gap-1">
                   <p className="text-sm font-medium leading-none">
@@ -242,7 +243,8 @@ const LawyerDashboard = () => {
 };
 
 const ClientDashboard = () => {
-  const clientCase = cases.find(c => c.clientName === 'Jane Smith');
+  const clientName = 'Client #1'; // Example Client
+  const clientCase = cases.find(c => c.clientName === clientName);
   const clientDocuments = documents.filter(d => d.caseId === clientCase?.id);
 
   if (!clientCase) {
@@ -253,7 +255,7 @@ const ClientDashboard = () => {
     <>
        <div className="flex items-center">
         <h1 className="text-lg font-semibold md:text-2xl font-headline">
-          Welcome, Jane Smith
+          Welcome, {clientName}
         </h1>
       </div>
       <div className="grid gap-6">
@@ -270,6 +272,11 @@ const ClientDashboard = () => {
               <Scale className="w-5 h-5 text-muted-foreground" />
               <span className="font-medium">Case Type:</span>
               <span>{clientCase.caseType}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Briefcase className="w-5 h-5 text-muted-foreground" />
+              <span className="font-medium">Assigned Lawyer:</span>
+              <span>{clientCase.lawyer}</span>
             </div>
              <p>This is where a summary or key details of the case would be displayed for the client.</p>
              <Button>Contact your Lawyer</Button>
@@ -319,7 +326,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
-    
-
-    

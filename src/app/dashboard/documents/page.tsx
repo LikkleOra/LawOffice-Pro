@@ -8,6 +8,7 @@ import {
   CircleDot,
   CheckCircle2,
   XCircle,
+  MoreHorizontal,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -23,10 +24,21 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
 import { documents } from '@/lib/placeholder-data';
 import { formatDate } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
+
 
 const getFileIcon = (type: string) => {
   if (type === 'PDF') return <FileText className="w-6 h-6 text-red-600" />;
@@ -72,7 +84,7 @@ export default function DocumentsPage() {
         </CardHeader>
         <CardContent>
           <ul className="grid gap-4">
-            {documents.map((doc) => (
+            {documents.slice(0,15).map((doc) => (
               <li
                 key={doc.id}
                 className="flex items-center gap-4 p-2 rounded-lg hover:bg-secondary"
@@ -94,10 +106,11 @@ export default function DocumentsPage() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon">
-                      <MoreVertical className="h-4 w-4" />
+                      <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
                     <DropdownMenuItem>
                       <Download className="mr-2 h-4 w-4" />
                       Download
@@ -111,6 +124,30 @@ export default function DocumentsPage() {
           </ul>
         </CardContent>
       </Card>
+       <Pagination>
+        <PaginationContent>
+            <PaginationItem>
+                <PaginationPrevious href="#" />
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationLink href="#">1</PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationLink href="#" isActive>
+                    2
+                </PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationLink href="#">3</PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationEllipsis />
+            </PaginationItem>
+            <PaginationItem>
+                <PaginationNext href="#" />
+            </PaginationItem>
+        </PaginationContent>
+    </Pagination>
     </div>
   );
 }
