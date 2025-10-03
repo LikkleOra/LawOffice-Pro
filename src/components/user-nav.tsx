@@ -1,10 +1,12 @@
+'use client';
 
-"use client";
+import Link from 'next/link';
+import { User, Briefcase, LogOut } from 'lucide-react';
+import { getAuth, signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
-import Link from "next/link";
-import { User, Briefcase } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,26 +14,61 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-} from "@/components/ui/dropdown-menu";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Badge } from "./ui/badge";
-import { useRole, type Role } from "@/context/role-context";
+} from '@/components/ui/dropdown-menu';
+import { useUser } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Badge } from './ui/badge';
+import { Skeleton } from './ui/skeleton';
 
 export function UserNav() {
-  const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
-  const { role, setRole } = useRole();
+  const { user, userProfile, loading } = useUser();
+  const { toast } = useToast();
+  const router = useRouter();
+  const userAvatar = PlaceHolderImages.find((p) => p.id === 'user-avatar-1');
+
+  const handleLogout = async () => {
+    if (!user) return;
+    try {
+      await signOut(getAuth());
+      toast({
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
+      });
+      router.push('/');
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Logout Failed',
+        description: error.message,
+      });
+    }
+  };
+
+  if (loading) {
+    return <Skeleton className="h-9 w-9 rounded-full" />;
+  }
+  
+  if (!user) {
+    return null;
+  }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="@shadcn" data-ai-hint={userAvatar.imageHint} />}
-            <AvatarFallback>OM</AvatarFallback>
+            <AvatarImage
+              src={user.photoURL || userAvatar?.imageUrl}
+              alt={user.displayName || 'User'}
+              data-ai-hint={userAvatar?.imageHint}
+            />
+            <AvatarFallback>
+              {userProfile?.fullName
+                ? userProfile.fullName.charAt(0).toUpperCase()
+                : user.email?.charAt(0).toUpperCase()}
+            </AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
@@ -39,53 +76,31 @@ export function UserNav() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium leading-none">Olivia Martin</p>
-              <Badge variant="outline">{role}</Badge>
+              <p className="text-sm font-medium leading-none">
+                {userProfile?.fullName || user.email}
+              </p>
+              {userProfile?.role && <Badge variant="outline">{userProfile.role}</Badge>}
             </div>
             <p className="text-xs leading-none text-muted-foreground">
-              olivia.martin@email.com
+              {user.email}
             </p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Switch Role (Demo)</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={role} onValueChange={(value) => setRole(value as Role)}>
-            <DropdownMenuRadioItem value="Admin">
-              <User className="mr-2 h-4 w-4" />
-              Admin
-            </DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="Lawyer">
-              <Briefcase className="mr-2 h-4 w-4" />
-              Lawyer
-            </DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="Client">
-              <User className="mr-2 h-4 w-4" />
-              Client
-            </DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
           <DropdownMenuItem>
-            Profile
-            <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+            <User className="mr-2 h-4 w-4" />
+            <span>Profile</span>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            Billing
-            <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            Settings
-            <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+            <Briefcase className="mr-2 h-4 w-4" />
+            <span>Settings</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/">
-            Log out
-            <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
-          </Link>
+        <DropdownMenuItem onClick={handleLogout}>
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>Log out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

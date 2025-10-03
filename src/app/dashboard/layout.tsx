@@ -1,7 +1,7 @@
-
 'use client';
-
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import {
   Briefcase,
   Calendar,
@@ -25,10 +25,32 @@ import {
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/logo';
 import { UserNav } from '@/components/user-nav';
-import { RoleProvider, useRole } from '@/context/role-context';
+import { useUser } from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
-function AppLayout({ children }: { children: React.ReactNode }) {
-  const { role } = useRole();
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { user, userProfile, loading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/');
+    }
+  }, [user, loading, router]);
+
+  if (loading || !user) {
+    return (
+       <div className="flex items-center justify-center min-h-screen">
+          <div className="p-4 space-y-4">
+              <Skeleton className="h-12 w-12 rounded-full" />
+              <Skeleton className="h-4 w-[250px]" />
+              <Skeleton className="h-4 w-[200px]" />
+          </div>
+      </div>
+    );
+  }
+
+  const role = userProfile?.role;
 
   const getMenuItems = () => {
     switch (role) {
@@ -36,7 +58,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         return (
           <>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive>
+              <SidebarMenuButton asChild>
                 <Link href="/dashboard">
                   <Briefcase />
                   My Case
@@ -65,7 +87,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         return (
           <>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive>
+              <SidebarMenuButton asChild>
                 <Link href="/dashboard">
                   <LayoutDashboard />
                   Dashboard
@@ -103,7 +125,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         return (
           <>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive>
+              <SidebarMenuButton asChild>
                 <Link href="/dashboard">
                   <LayoutDashboard />
                   Dashboard
@@ -197,17 +219,5 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         </main>
       </SidebarInset>
     </SidebarProvider>
-  );
-}
-
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <RoleProvider>
-      <AppLayout>{children}</AppLayout>
-    </RoleProvider>
   );
 }
