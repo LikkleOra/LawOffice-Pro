@@ -1,14 +1,14 @@
 'use client';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { FirebaseProvider } from '@/firebase/provider';
 import { initializeFirebase } from '@/firebase';
 import { ReactNode } from 'react';
 
-export default function FirebaseProvider({ children }: { children: ReactNode }) {
+export default function AppFirebaseProvider({ children }: { children: ReactNode }) {
     const { app, firestore, auth } = initializeFirebase();
 
     return (
-        <FirebaseClientProvider app={app} auth={auth} firestore={firestore}>
+        <FirebaseProvider app={app} auth={auth} firestore={firestore}>
             {children}
-        </FirebaseClientProvider>
+        </FirebaseProvider>
     );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
-import FirebaseProvider from './firebase-provider';
+import AppFirebaseProvider from './firebase-provider';
 
 export const metadata: Metadata = {
   title: 'LawOffice Pro',
@@ -21,9 +21,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <FirebaseProvider>
+        <AppFirebaseProvider>
           {children}
-        </FirebaseProvider>
+        </AppFirebaseProvider>
         <Toaster />
       </body>
     </html>
