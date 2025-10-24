@@ -32,16 +32,7 @@
     }
   },
   "auth": {
-    "providers": [
-      "email-password"
-    ]
+    "providers": []
   },
-  "firestore": {
-    "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/UserProfile"
-      },
-      "description": "Stores user profile information, keyed by user ID."
-    }
-  }
+  "firestore": {}
 }
