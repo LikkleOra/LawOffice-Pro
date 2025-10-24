@@ -13,9 +13,6 @@ import {
 } from './provider';
 import { FirebaseClientProvider } from './client-provider';
 
-import { useUser } from './auth/use-user';
-
-
 let firebaseApp: FirebaseApp;
 let auth: Auth;
 let firestore: Firestore;
@@ -23,7 +20,8 @@ let firestore: Firestore;
 function initializeFirebase() {
   if (getApps().length === 0) {
     if (!firebaseConfig.apiKey) {
-      throw new Error('Firebase config is not set');
+      // This will be handled by the client provider which waits for config
+      return { app: null, auth: null, firestore: null };
     }
     firebaseApp = initializeApp(firebaseConfig);
     auth = getAuth(firebaseApp);
@@ -36,7 +34,6 @@ export {
   initializeFirebase,
   FirebaseProvider,
   FirebaseClientProvider,
-  useUser,
   useFirebase,
   useFirebaseApp,
   useFirestore,
